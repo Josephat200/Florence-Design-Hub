@@ -1,0 +1,24 @@
+packages:
+  "framer-motion": "For premium smooth page transitions and scroll animations"
+  "lucide-react": "For crisp, modern icons"
+  "clsx": "For conditional class joining"
+  "tailwind-merge": "For merging tailwind classes safely"
+  "react-hook-form": "For robust form state management"
+  "@hookform/resolvers": "For Zod schema validation in forms"
+  "date-fns": "For elegant date formatting in dashboard and history"
+
+images:
+  - path: "artifacts/florence/public/images/hero-exterior.png"
+    description: "Luxury modern architectural building at dusk, extremely high end, dark cinematic atmosphere with warm golden interior lighting spilling out, photorealistic"
+    aspect_ratio: "16:9"
+  - path: "artifacts/florence/public/images/florence-logo.png"
+    description: "Minimalist elegant geometric logo mark for an architecture firm called 'Florence', solid warm gold color on completely transparent background"
+    aspect_ratio: "1:1"
+  - path: "artifacts/florence/public/images/vr-abstract.png"
+    description: "Abstract 360 virtual reality grid architectural wireframe fading into a realistic luxury room, dark charcoal and warm gold colors"
+    aspect_ratio: "16:9"
+
+notes:
+  - JWT token is stored in localStorage as 'florence_token' and passed manually in the `request: { headers: { Authorization } }` config of API hooks.
+  - Using wouter for routing.
+  - Importing hooks directly from @workspace/api-client-react.
