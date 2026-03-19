@@ -31,7 +31,8 @@ export default function Login() {
         setLocation("/dashboard");
       },
       onError: (err: any) => {
-        alert(err.response?.data?.error || "Login failed");
+        const message = err?.data?.error || err?.message || "Login failed. Check your credentials and try again.";
+        alert(message);
       }
     }
   });
