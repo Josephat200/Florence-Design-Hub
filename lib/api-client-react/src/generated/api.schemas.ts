@@ -278,6 +278,110 @@ export interface AiChatResponse {
   suggestions?: string[];
 }
 
+export type AdminUserRole = (typeof AdminUserRole)[keyof typeof AdminUserRole];
+
+export const AdminUserRole = {
+  super_admin: "super_admin",
+  admin: "admin",
+  manager: "manager",
+  editor: "editor",
+  support: "support",
+} as const;
+
+export interface AdminUser {
+  id: number;
+  name: string;
+  email: string;
+  role: AdminUserRole;
+  department?: string;
+  isActive: boolean;
+  lastLogin?: string;
+  createdAt: string;
+  createdBy?: number;
+}
+
+export type CreateAdminUserRole =
+  (typeof CreateAdminUserRole)[keyof typeof CreateAdminUserRole];
+
+export const CreateAdminUserRole = {
+  admin: "admin",
+  manager: "manager",
+  editor: "editor",
+  support: "support",
+} as const;
+
+export interface CreateAdminUser {
+  name: string;
+  email: string;
+  role: CreateAdminUserRole;
+  department?: string;
+}
+
+export type UpdateAdminUserRole =
+  (typeof UpdateAdminUserRole)[keyof typeof UpdateAdminUserRole];
+
+export const UpdateAdminUserRole = {
+  admin: "admin",
+  manager: "manager",
+  editor: "editor",
+  support: "support",
+} as const;
+
+export interface UpdateAdminUser {
+  name?: string;
+  role?: UpdateAdminUserRole;
+  department?: string;
+  isActive?: boolean;
+}
+
+export interface AdminLoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface AdminAuthResponse {
+  token: string;
+  admin: AdminUser;
+}
+
+export interface AdminStats {
+  totalUsers: number;
+  totalProjects: number;
+  totalAppointments: number;
+  pendingAppointments: number;
+  totalPayments: number;
+  totalRevenue: number;
+  totalContacts: number;
+  unreadContacts: number;
+  totalCareers: number;
+  totalApplications: number;
+  recentSignups: number;
+}
+
+export interface AdminAuditLog {
+  id: number;
+  adminId: number;
+  adminName: string;
+  action: string;
+  resource: string;
+  resourceId?: string;
+  details?: string;
+  timestamp: string;
+}
+
+export interface SystemSettings {
+  companyName: string;
+  companyEmail: string;
+  companyPhone: string;
+  companyAddress: string;
+  mpesaPaybill?: string;
+  bankName?: string;
+  bankAccount?: string;
+  bankSortCode?: string;
+  maintenanceMode?: boolean;
+  allowRegistrations?: boolean;
+}
+
 export type ListProjectsParams = {
   category?: string;
   featured?: boolean;
@@ -290,4 +394,81 @@ export type ListAppointmentsParams = {
 
 export type ListPaymentsParams = {
   userId?: number;
+};
+
+export type AdminCreateAdminUser201 = {
+  admin: AdminUser;
+  generatedPassword: string;
+};
+
+export type AdminDeleteAdminUser200 = {
+  success: boolean;
+};
+
+export type AdminResetUserPassword200 = {
+  generatedPassword: string;
+};
+
+export type AdminDeleteWebUser200 = {
+  success: boolean;
+};
+
+export type AdminDeleteAppointment200 = {
+  success: boolean;
+};
+
+export type AdminDeleteContact200 = {
+  success: boolean;
+};
+
+export type AdminReplyContactBody = {
+  reply: string;
+};
+
+export type AdminDeleteProject200 = {
+  success: boolean;
+};
+
+export type AdminDeleteCareer200 = {
+  success: boolean;
+};
+
+export type AdminUpdateApplicationBodyStatus =
+  (typeof AdminUpdateApplicationBodyStatus)[keyof typeof AdminUpdateApplicationBodyStatus];
+
+export const AdminUpdateApplicationBodyStatus = {
+  received: "received",
+  reviewing: "reviewing",
+  shortlisted: "shortlisted",
+  rejected: "rejected",
+  hired: "hired",
+} as const;
+
+export type AdminUpdateApplicationBody = {
+  status: AdminUpdateApplicationBodyStatus;
+};
+
+export type AdminUpdatePaymentBodyStatus =
+  (typeof AdminUpdatePaymentBodyStatus)[keyof typeof AdminUpdatePaymentBodyStatus];
+
+export const AdminUpdatePaymentBodyStatus = {
+  pending: "pending",
+  processing: "processing",
+  completed: "completed",
+  failed: "failed",
+} as const;
+
+export type AdminUpdatePaymentBody = {
+  status: AdminUpdatePaymentBodyStatus;
+};
+
+export type AdminCreateClientBody = {
+  name: string;
+  logoUrl?: string;
+  industry: string;
+  description?: string;
+};
+
+export type AdminDeleteClient200 = {
+  success: boolean;
 };

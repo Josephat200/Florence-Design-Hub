@@ -349,6 +349,606 @@ export const ConfirmPaymentResponse = zod.object({
 });
 
 /**
+ * @summary Admin login
+ */
+export const AdminLoginBody = zod.object({
+  email: zod.string(),
+  password: zod.string(),
+});
+
+export const AdminLoginResponse = zod.object({
+  token: zod.string(),
+  admin: zod.object({
+    id: zod.number(),
+    name: zod.string(),
+    email: zod.string(),
+    role: zod.enum(["super_admin", "admin", "manager", "editor", "support"]),
+    department: zod.string().optional(),
+    isActive: zod.boolean(),
+    lastLogin: zod.string().optional(),
+    createdAt: zod.string(),
+    createdBy: zod.number().optional(),
+  }),
+});
+
+/**
+ * @summary Get current admin profile
+ */
+export const GetAdminMeResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  email: zod.string(),
+  role: zod.enum(["super_admin", "admin", "manager", "editor", "support"]),
+  department: zod.string().optional(),
+  isActive: zod.boolean(),
+  lastLogin: zod.string().optional(),
+  createdAt: zod.string(),
+  createdBy: zod.number().optional(),
+});
+
+/**
+ * @summary Get dashboard statistics
+ */
+export const GetAdminStatsResponse = zod.object({
+  totalUsers: zod.number(),
+  totalProjects: zod.number(),
+  totalAppointments: zod.number(),
+  pendingAppointments: zod.number(),
+  totalPayments: zod.number(),
+  totalRevenue: zod.number(),
+  totalContacts: zod.number(),
+  unreadContacts: zod.number(),
+  totalCareers: zod.number(),
+  totalApplications: zod.number(),
+  recentSignups: zod.number(),
+});
+
+/**
+ * @summary List all admin/system users
+ */
+export const AdminListAdminUsersResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  email: zod.string(),
+  role: zod.enum(["super_admin", "admin", "manager", "editor", "support"]),
+  department: zod.string().optional(),
+  isActive: zod.boolean(),
+  lastLogin: zod.string().optional(),
+  createdAt: zod.string(),
+  createdBy: zod.number().optional(),
+});
+export const AdminListAdminUsersResponse = zod.array(
+  AdminListAdminUsersResponseItem,
+);
+
+/**
+ * @summary Create a new system user
+ */
+export const AdminCreateAdminUserBody = zod.object({
+  name: zod.string(),
+  email: zod.string(),
+  role: zod.enum(["admin", "manager", "editor", "support"]),
+  department: zod.string().optional(),
+});
+
+/**
+ * @summary Update a system user
+ */
+export const AdminUpdateAdminUserParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const AdminUpdateAdminUserBody = zod.object({
+  name: zod.string().optional(),
+  role: zod.enum(["admin", "manager", "editor", "support"]).optional(),
+  department: zod.string().optional(),
+  isActive: zod.boolean().optional(),
+});
+
+export const AdminUpdateAdminUserResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  email: zod.string(),
+  role: zod.enum(["super_admin", "admin", "manager", "editor", "support"]),
+  department: zod.string().optional(),
+  isActive: zod.boolean(),
+  lastLogin: zod.string().optional(),
+  createdAt: zod.string(),
+  createdBy: zod.number().optional(),
+});
+
+/**
+ * @summary Delete a system user
+ */
+export const AdminDeleteAdminUserParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const AdminDeleteAdminUserResponse = zod.object({
+  success: zod.boolean(),
+});
+
+/**
+ * @summary Reset a system user password
+ */
+export const AdminResetUserPasswordParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const AdminResetUserPasswordResponse = zod.object({
+  generatedPassword: zod.string(),
+});
+
+/**
+ * @summary List all website users (clients)
+ */
+export const AdminListWebUsersResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  email: zod.string(),
+  phone: zod.string().optional(),
+  role: zod.enum(["client", "admin"]),
+  createdAt: zod.string(),
+});
+export const AdminListWebUsersResponse = zod.array(
+  AdminListWebUsersResponseItem,
+);
+
+/**
+ * @summary Delete a website user
+ */
+export const AdminDeleteWebUserParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const AdminDeleteWebUserResponse = zod.object({
+  success: zod.boolean(),
+});
+
+/**
+ * @summary List all appointments (admin view)
+ */
+export const AdminListAppointmentsResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  email: zod.string(),
+  phone: zod.string(),
+  date: zod.string(),
+  time: zod.string(),
+  serviceType: zod.string(),
+  message: zod.string().optional(),
+  status: zod.enum(["pending", "confirmed", "cancelled", "completed"]),
+  userId: zod.number().optional(),
+  createdAt: zod.string(),
+});
+export const AdminListAppointmentsResponse = zod.array(
+  AdminListAppointmentsResponseItem,
+);
+
+/**
+ * @summary Update appointment status
+ */
+export const AdminUpdateAppointmentParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const AdminUpdateAppointmentBody = zod.object({
+  status: zod
+    .enum(["pending", "confirmed", "cancelled", "completed"])
+    .optional(),
+  date: zod.string().optional(),
+  time: zod.string().optional(),
+});
+
+export const AdminUpdateAppointmentResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  email: zod.string(),
+  phone: zod.string(),
+  date: zod.string(),
+  time: zod.string(),
+  serviceType: zod.string(),
+  message: zod.string().optional(),
+  status: zod.enum(["pending", "confirmed", "cancelled", "completed"]),
+  userId: zod.number().optional(),
+  createdAt: zod.string(),
+});
+
+/**
+ * @summary Delete an appointment
+ */
+export const AdminDeleteAppointmentParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const AdminDeleteAppointmentResponse = zod.object({
+  success: zod.boolean(),
+});
+
+/**
+ * @summary List all contact messages
+ */
+export const AdminListContactsResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  email: zod.string(),
+  phone: zod.string().optional(),
+  subject: zod.string(),
+  message: zod.string(),
+  createdAt: zod.string(),
+});
+export const AdminListContactsResponse = zod.array(
+  AdminListContactsResponseItem,
+);
+
+/**
+ * @summary Delete a contact message
+ */
+export const AdminDeleteContactParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const AdminDeleteContactResponse = zod.object({
+  success: zod.boolean(),
+});
+
+/**
+ * @summary Mark contact as replied / log reply
+ */
+export const AdminReplyContactParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const AdminReplyContactBody = zod.object({
+  reply: zod.string(),
+});
+
+export const AdminReplyContactResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  email: zod.string(),
+  phone: zod.string().optional(),
+  subject: zod.string(),
+  message: zod.string(),
+  createdAt: zod.string(),
+});
+
+/**
+ * @summary List all projects (admin)
+ */
+export const AdminListProjectsResponseItem = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  description: zod.string(),
+  category: zod.string(),
+  imageUrl: zod.string(),
+  vrUrl: zod.string().optional(),
+  featured: zod.boolean(),
+  completionYear: zod.string().optional(),
+  location: zod.string().optional(),
+  client: zod.string().optional(),
+  createdAt: zod.string(),
+});
+export const AdminListProjectsResponse = zod.array(
+  AdminListProjectsResponseItem,
+);
+
+/**
+ * @summary Create a project
+ */
+export const AdminCreateProjectBody = zod.object({
+  title: zod.string(),
+  description: zod.string(),
+  category: zod.string(),
+  imageUrl: zod.string(),
+  vrUrl: zod.string().optional(),
+  featured: zod.boolean().optional(),
+  completionYear: zod.string().optional(),
+  location: zod.string().optional(),
+  client: zod.string().optional(),
+});
+
+/**
+ * @summary Update a project
+ */
+export const AdminUpdateProjectParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const AdminUpdateProjectBody = zod.object({
+  title: zod.string(),
+  description: zod.string(),
+  category: zod.string(),
+  imageUrl: zod.string(),
+  vrUrl: zod.string().optional(),
+  featured: zod.boolean().optional(),
+  completionYear: zod.string().optional(),
+  location: zod.string().optional(),
+  client: zod.string().optional(),
+});
+
+export const AdminUpdateProjectResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  description: zod.string(),
+  category: zod.string(),
+  imageUrl: zod.string(),
+  vrUrl: zod.string().optional(),
+  featured: zod.boolean(),
+  completionYear: zod.string().optional(),
+  location: zod.string().optional(),
+  client: zod.string().optional(),
+  createdAt: zod.string(),
+});
+
+/**
+ * @summary Delete a project
+ */
+export const AdminDeleteProjectParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const AdminDeleteProjectResponse = zod.object({
+  success: zod.boolean(),
+});
+
+/**
+ * @summary List all career postings
+ */
+export const AdminListCareersResponseItem = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  department: zod.string(),
+  type: zod.enum(["full-time", "part-time", "contract", "internship"]),
+  location: zod.string(),
+  description: zod.string(),
+  requirements: zod.string().optional(),
+  salary: zod.string().optional(),
+  isOpen: zod.boolean(),
+  createdAt: zod.string(),
+});
+export const AdminListCareersResponse = zod.array(AdminListCareersResponseItem);
+
+/**
+ * @summary Create a career posting
+ */
+export const AdminCreateCareerBody = zod.object({
+  title: zod.string(),
+  department: zod.string(),
+  type: zod.string(),
+  location: zod.string(),
+  description: zod.string(),
+  requirements: zod.string().optional(),
+  salary: zod.string().optional(),
+  isOpen: zod.boolean().optional(),
+});
+
+/**
+ * @summary Update career posting
+ */
+export const AdminUpdateCareerParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const AdminUpdateCareerBody = zod.object({
+  title: zod.string(),
+  department: zod.string(),
+  type: zod.string(),
+  location: zod.string(),
+  description: zod.string(),
+  requirements: zod.string().optional(),
+  salary: zod.string().optional(),
+  isOpen: zod.boolean().optional(),
+});
+
+export const AdminUpdateCareerResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  department: zod.string(),
+  type: zod.enum(["full-time", "part-time", "contract", "internship"]),
+  location: zod.string(),
+  description: zod.string(),
+  requirements: zod.string().optional(),
+  salary: zod.string().optional(),
+  isOpen: zod.boolean(),
+  createdAt: zod.string(),
+});
+
+/**
+ * @summary Delete a career posting
+ */
+export const AdminDeleteCareerParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const AdminDeleteCareerResponse = zod.object({
+  success: zod.boolean(),
+});
+
+/**
+ * @summary List all job applications
+ */
+export const AdminListApplicationsResponseItem = zod.object({
+  id: zod.number(),
+  careerId: zod.number(),
+  name: zod.string(),
+  email: zod.string(),
+  status: zod.string(),
+  createdAt: zod.string(),
+});
+export const AdminListApplicationsResponse = zod.array(
+  AdminListApplicationsResponseItem,
+);
+
+/**
+ * @summary Update application status
+ */
+export const AdminUpdateApplicationParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const AdminUpdateApplicationBody = zod.object({
+  status: zod.enum([
+    "received",
+    "reviewing",
+    "shortlisted",
+    "rejected",
+    "hired",
+  ]),
+});
+
+export const AdminUpdateApplicationResponse = zod.object({
+  id: zod.number(),
+  careerId: zod.number(),
+  name: zod.string(),
+  email: zod.string(),
+  status: zod.string(),
+  createdAt: zod.string(),
+});
+
+/**
+ * @summary List all payments
+ */
+export const AdminListPaymentsResponseItem = zod.object({
+  id: zod.number(),
+  userId: zod.number(),
+  amount: zod.number(),
+  currency: zod.string(),
+  method: zod.enum(["mpesa", "bank"]),
+  status: zod.enum(["pending", "processing", "completed", "failed"]),
+  reference: zod.string(),
+  description: zod.string().optional(),
+  phone: zod.string().optional(),
+  accountNumber: zod.string().optional(),
+  createdAt: zod.string(),
+  updatedAt: zod.string().optional(),
+});
+export const AdminListPaymentsResponse = zod.array(
+  AdminListPaymentsResponseItem,
+);
+
+/**
+ * @summary Update payment status
+ */
+export const AdminUpdatePaymentParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const AdminUpdatePaymentBody = zod.object({
+  status: zod.enum(["pending", "processing", "completed", "failed"]),
+});
+
+export const AdminUpdatePaymentResponse = zod.object({
+  id: zod.number(),
+  userId: zod.number(),
+  amount: zod.number(),
+  currency: zod.string(),
+  method: zod.enum(["mpesa", "bank"]),
+  status: zod.enum(["pending", "processing", "completed", "failed"]),
+  reference: zod.string(),
+  description: zod.string().optional(),
+  phone: zod.string().optional(),
+  accountNumber: zod.string().optional(),
+  createdAt: zod.string(),
+  updatedAt: zod.string().optional(),
+});
+
+/**
+ * @summary List showcase clients
+ */
+export const AdminListClientsResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  logoUrl: zod.string().optional(),
+  industry: zod.string(),
+  description: zod.string().optional(),
+});
+export const AdminListClientsResponse = zod.array(AdminListClientsResponseItem);
+
+/**
+ * @summary Add a showcase client
+ */
+export const AdminCreateClientBody = zod.object({
+  name: zod.string(),
+  logoUrl: zod.string().optional(),
+  industry: zod.string(),
+  description: zod.string().optional(),
+});
+
+/**
+ * @summary Delete a showcase client
+ */
+export const AdminDeleteClientParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const AdminDeleteClientResponse = zod.object({
+  success: zod.boolean(),
+});
+
+/**
+ * @summary List admin audit logs
+ */
+export const AdminListAuditLogsResponseItem = zod.object({
+  id: zod.number(),
+  adminId: zod.number(),
+  adminName: zod.string(),
+  action: zod.string(),
+  resource: zod.string(),
+  resourceId: zod.string().optional(),
+  details: zod.string().optional(),
+  timestamp: zod.string(),
+});
+export const AdminListAuditLogsResponse = zod.array(
+  AdminListAuditLogsResponseItem,
+);
+
+/**
+ * @summary Get system settings
+ */
+export const AdminGetSettingsResponse = zod.object({
+  companyName: zod.string(),
+  companyEmail: zod.string(),
+  companyPhone: zod.string(),
+  companyAddress: zod.string(),
+  mpesaPaybill: zod.string().optional(),
+  bankName: zod.string().optional(),
+  bankAccount: zod.string().optional(),
+  bankSortCode: zod.string().optional(),
+  maintenanceMode: zod.boolean().optional(),
+  allowRegistrations: zod.boolean().optional(),
+});
+
+/**
+ * @summary Update system settings
+ */
+export const AdminUpdateSettingsBody = zod.object({
+  companyName: zod.string(),
+  companyEmail: zod.string(),
+  companyPhone: zod.string(),
+  companyAddress: zod.string(),
+  mpesaPaybill: zod.string().optional(),
+  bankName: zod.string().optional(),
+  bankAccount: zod.string().optional(),
+  bankSortCode: zod.string().optional(),
+  maintenanceMode: zod.boolean().optional(),
+  allowRegistrations: zod.boolean().optional(),
+});
+
+export const AdminUpdateSettingsResponse = zod.object({
+  companyName: zod.string(),
+  companyEmail: zod.string(),
+  companyPhone: zod.string(),
+  companyAddress: zod.string(),
+  mpesaPaybill: zod.string().optional(),
+  bankName: zod.string().optional(),
+  bankAccount: zod.string().optional(),
+  bankSortCode: zod.string().optional(),
+  maintenanceMode: zod.boolean().optional(),
+  allowRegistrations: zod.boolean().optional(),
+});
+
+/**
  * @summary Send a message to the AI assistant
  */
 export const AiChatBody = zod.object({

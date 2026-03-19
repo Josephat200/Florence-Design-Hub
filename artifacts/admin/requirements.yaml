@@ -1,0 +1,18 @@
+packages:
+  "framer-motion": "Smooth page transitions and component animations"
+  "recharts": "Beautiful data visualization for dashboard"
+  "react-hook-form": "Robust form state management"
+  "@hookform/resolvers": "Zod validation resolver for forms"
+  "date-fns": "Reliable date formatting"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility for merging tailwind classes without conflicts"
+
+images:
+  - path: "artifacts/admin/public/images/auth-bg.png"
+    description: "Abstract architectural geometric pattern in very dark slate and deep blue with subtle warm gold glowing lines, premium enterprise dark mode aesthetic"
+    aspect_ratio: "16:9"
+
+notes:
+  - Admin panel is mounted at /admin/ path
+  - Uses shared backend API at /api/admin/*
+  - Orval generated hooks are used from @workspace/api-client-react

@@ -418,6 +418,682 @@ paths:
               schema:
                 $ref: "#/components/schemas/Payment"
 
+  /admin/login:
+    post:
+      operationId: adminLogin
+      tags: [admin]
+      summary: Admin login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminLoginRequest"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAuthResponse"
+        "401":
+          description: Invalid credentials
+
+  /admin/me:
+    get:
+      operationId: getAdminMe
+      tags: [admin]
+      summary: Get current admin profile
+      responses:
+        "200":
+          description: Current admin
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUser"
+
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Get dashboard statistics
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
+  /admin/users:
+    get:
+      operationId: adminListAdminUsers
+      tags: [admin]
+      summary: List all admin/system users
+      responses:
+        "200":
+          description: List of admin users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdminUser"
+    post:
+      operationId: adminCreateAdminUser
+      tags: [admin]
+      summary: Create a new system user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAdminUser"
+      responses:
+        "201":
+          description: Admin user created with generated password
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  admin:
+                    $ref: "#/components/schemas/AdminUser"
+                  generatedPassword:
+                    type: string
+                required: [admin, generatedPassword]
+
+  /admin/users/{id}:
+    patch:
+      operationId: adminUpdateAdminUser
+      tags: [admin]
+      summary: Update a system user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAdminUser"
+      responses:
+        "200":
+          description: Updated admin user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUser"
+    delete:
+      operationId: adminDeleteAdminUser
+      tags: [admin]
+      summary: Delete a system user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                required: [success]
+
+  /admin/users/{id}/reset-password:
+    post:
+      operationId: adminResetUserPassword
+      tags: [admin]
+      summary: Reset a system user password
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: New generated password
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  generatedPassword:
+                    type: string
+                required: [generatedPassword]
+
+  /admin/clients-list:
+    get:
+      operationId: adminListWebUsers
+      tags: [admin]
+      summary: List all website users (clients)
+      responses:
+        "200":
+          description: List of website users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+
+  /admin/clients-list/{id}:
+    delete:
+      operationId: adminDeleteWebUser
+      tags: [admin]
+      summary: Delete a website user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                required: [success]
+
+  /admin/appointments:
+    get:
+      operationId: adminListAppointments
+      tags: [admin]
+      summary: List all appointments (admin view)
+      responses:
+        "200":
+          description: All appointments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Appointment"
+
+  /admin/appointments/{id}:
+    patch:
+      operationId: adminUpdateAppointment
+      tags: [admin]
+      summary: Update appointment status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAppointment"
+      responses:
+        "200":
+          description: Updated appointment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+    delete:
+      operationId: adminDeleteAppointment
+      tags: [admin]
+      summary: Delete an appointment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                required: [success]
+
+  /admin/contacts:
+    get:
+      operationId: adminListContacts
+      tags: [admin]
+      summary: List all contact messages
+      responses:
+        "200":
+          description: All contacts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Contact"
+
+  /admin/contacts/{id}:
+    delete:
+      operationId: adminDeleteContact
+      tags: [admin]
+      summary: Delete a contact message
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                required: [success]
+
+  /admin/contacts/{id}/reply:
+    post:
+      operationId: adminReplyContact
+      tags: [admin]
+      summary: Mark contact as replied / log reply
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reply:
+                  type: string
+              required: [reply]
+      responses:
+        "200":
+          description: Reply logged
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Contact"
+
+  /admin/projects:
+    get:
+      operationId: adminListProjects
+      tags: [admin]
+      summary: List all projects (admin)
+      responses:
+        "200":
+          description: All projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Project"
+    post:
+      operationId: adminCreateProject
+      tags: [admin]
+      summary: Create a project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProject"
+      responses:
+        "201":
+          description: Project created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+
+  /admin/projects/{id}:
+    patch:
+      operationId: adminUpdateProject
+      tags: [admin]
+      summary: Update a project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProject"
+      responses:
+        "200":
+          description: Updated project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+    delete:
+      operationId: adminDeleteProject
+      tags: [admin]
+      summary: Delete a project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                required: [success]
+
+  /admin/careers:
+    get:
+      operationId: adminListCareers
+      tags: [admin]
+      summary: List all career postings
+      responses:
+        "200":
+          description: All careers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Career"
+    post:
+      operationId: adminCreateCareer
+      tags: [admin]
+      summary: Create a career posting
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCareer"
+      responses:
+        "201":
+          description: Career created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Career"
+
+  /admin/careers/{id}:
+    patch:
+      operationId: adminUpdateCareer
+      tags: [admin]
+      summary: Update career posting
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCareer"
+      responses:
+        "200":
+          description: Updated career
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Career"
+    delete:
+      operationId: adminDeleteCareer
+      tags: [admin]
+      summary: Delete a career posting
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                required: [success]
+
+  /admin/applications:
+    get:
+      operationId: adminListApplications
+      tags: [admin]
+      summary: List all job applications
+      responses:
+        "200":
+          description: All applications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CareerApplicationResponse"
+
+  /admin/applications/{id}:
+    patch:
+      operationId: adminUpdateApplication
+      tags: [admin]
+      summary: Update application status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [received, reviewing, shortlisted, rejected, hired]
+              required: [status]
+      responses:
+        "200":
+          description: Updated application
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CareerApplicationResponse"
+
+  /admin/payments:
+    get:
+      operationId: adminListPayments
+      tags: [admin]
+      summary: List all payments
+      responses:
+        "200":
+          description: All payments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Payment"
+
+  /admin/payments/{id}:
+    patch:
+      operationId: adminUpdatePayment
+      tags: [admin]
+      summary: Update payment status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [pending, processing, completed, failed]
+              required: [status]
+      responses:
+        "200":
+          description: Updated payment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+
+  /admin/clients-showcase:
+    get:
+      operationId: adminListClients
+      tags: [admin]
+      summary: List showcase clients
+      responses:
+        "200":
+          description: All clients
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Client"
+    post:
+      operationId: adminCreateClient
+      tags: [admin]
+      summary: Add a showcase client
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                logoUrl:
+                  type: string
+                industry:
+                  type: string
+                description:
+                  type: string
+              required: [name, industry]
+      responses:
+        "201":
+          description: Client created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Client"
+
+  /admin/clients-showcase/{id}:
+    delete:
+      operationId: adminDeleteClient
+      tags: [admin]
+      summary: Delete a showcase client
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                required: [success]
+
+  /admin/audit-logs:
+    get:
+      operationId: adminListAuditLogs
+      tags: [admin]
+      summary: List admin audit logs
+      responses:
+        "200":
+          description: Audit logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdminAuditLog"
+
+  /admin/settings:
+    get:
+      operationId: adminGetSettings
+      tags: [admin]
+      summary: Get system settings
+      responses:
+        "200":
+          description: System settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SystemSettings"
+    patch:
+      operationId: adminUpdateSettings
+      tags: [admin]
+      summary: Update system settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SystemSettings"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SystemSettings"
+
   /ai/chat:
     post:
       operationId: aiChat
@@ -846,3 +1522,145 @@ components:
           items:
             type: string
       required: [reply]
+
+    AdminUser:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [super_admin, admin, manager, editor, support]
+        department:
+          type: string
+        isActive:
+          type: boolean
+        lastLogin:
+          type: string
+        createdAt:
+          type: string
+        createdBy:
+          type: integer
+      required: [id, name, email, role, isActive, createdAt]
+
+    CreateAdminUser:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [admin, manager, editor, support]
+        department:
+          type: string
+      required: [name, email, role]
+
+    UpdateAdminUser:
+      type: object
+      properties:
+        name:
+          type: string
+        role:
+          type: string
+          enum: [admin, manager, editor, support]
+        department:
+          type: string
+        isActive:
+          type: boolean
+
+    AdminLoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required: [email, password]
+
+    AdminAuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        admin:
+          $ref: "#/components/schemas/AdminUser"
+      required: [token, admin]
+
+    AdminStats:
+      type: object
+      properties:
+        totalUsers:
+          type: integer
+        totalProjects:
+          type: integer
+        totalAppointments:
+          type: integer
+        pendingAppointments:
+          type: integer
+        totalPayments:
+          type: integer
+        totalRevenue:
+          type: number
+        totalContacts:
+          type: integer
+        unreadContacts:
+          type: integer
+        totalCareers:
+          type: integer
+        totalApplications:
+          type: integer
+        recentSignups:
+          type: integer
+      required: [totalUsers, totalProjects, totalAppointments, pendingAppointments, totalPayments, totalRevenue, totalContacts, unreadContacts, totalCareers, totalApplications, recentSignups]
+
+    AdminAuditLog:
+      type: object
+      properties:
+        id:
+          type: integer
+        adminId:
+          type: integer
+        adminName:
+          type: string
+        action:
+          type: string
+        resource:
+          type: string
+        resourceId:
+          type: string
+        details:
+          type: string
+        timestamp:
+          type: string
+      required: [id, adminId, adminName, action, resource, timestamp]
+
+    SystemSettings:
+      type: object
+      properties:
+        companyName:
+          type: string
+        companyEmail:
+          type: string
+        companyPhone:
+          type: string
+        companyAddress:
+          type: string
+        mpesaPaybill:
+          type: string
+        bankName:
+          type: string
+        bankAccount:
+          type: string
+        bankSortCode:
+          type: string
+        maintenanceMode:
+          type: boolean
+        allowRegistrations:
+          type: boolean
+      required: [companyName, companyEmail, companyPhone, companyAddress]

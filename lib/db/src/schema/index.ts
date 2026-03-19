@@ -6,3 +6,4 @@ export * from "./careers";
 export * from "./clients";
 export * from "./payments";
 export * from "./user_history";
+export * from "./admin_users";
