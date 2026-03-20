@@ -1,4 +1,4 @@
-import { Switch, Route, Router as WouterRouter } from "wouter";
+import { Switch, Route, Router as WouterRouter, useLocation, Redirect } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -20,21 +20,44 @@ import AuditLogs from "@/pages/AuditLogs";
 import Settings from "@/pages/Settings";
 
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { refetchOnWindowFocus: false, retry: false } }
+  defaultOptions: { queries: { refetchOnWindowFocus: false, retry: false } },
 });
 
 const ROLE_LEVELS: Record<string, number> = {
   support: 1, editor: 2, manager: 3, admin: 4, super_admin: 5,
 };
 
-function ProtectedRoute({ component: Component, requiredRole = "support" }: { component: any; requiredRole?: string }) {
-  const { isAuthenticated, admin } = useAuth();
-  const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+function LoadingScreen() {
+  return (
+    <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="text-center space-y-4">
+        <div className="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center mx-auto">
+          <span className="text-primary font-bold text-2xl">F</span>
+        </div>
+        <div className="flex items-center gap-2 text-muted-foreground text-sm">
+          <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
+            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+          </svg>
+          Loading Admin Panel...
+        </div>
+      </div>
+    </div>
+  );
+}
 
-  if (!isAuthenticated) {
-    window.location.href = `${base}/login`;
-    return null;
-  }
+function ProtectedRoute({
+  component: Component,
+  requiredRole = "support",
+}: {
+  component: React.ComponentType;
+  requiredRole?: string;
+}) {
+  const { isAuthenticated, isReady, admin } = useAuth();
+
+  if (!isReady) return <LoadingScreen />;
+
+  if (!isAuthenticated) return <Redirect to="/login" />;
 
   const userLevel = ROLE_LEVELS[admin?.role ?? "support"] ?? 0;
   const requiredLevel = ROLE_LEVELS[requiredRole] ?? 0;
@@ -43,11 +66,14 @@ function ProtectedRoute({ component: Component, requiredRole = "support" }: { co
     return (
       <AdminLayout>
         <div className="flex flex-col items-center justify-center h-[60vh] space-y-4">
-          <div className="w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center">
-            <span className="text-3xl">🔒</span>
+          <div className="w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center text-3xl">
+            🔒
           </div>
           <h2 className="text-xl font-bold text-white">Access Denied</h2>
-          <p className="text-muted-foreground">Your role ({admin?.role}) does not have permission to access this section.</p>
+          <p className="text-muted-foreground text-center">
+            Your role <span className="text-primary font-medium capitalize">({admin?.role?.replace("_", " ")})</span> does not have
+            permission to view this section.
+          </p>
         </div>
       </AdminLayout>
     );
@@ -60,21 +86,28 @@ function ProtectedRoute({ component: Component, requiredRole = "support" }: { co
   );
 }
 
-function Router() {
-  const { isAuthenticated } = useAuth();
-  const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+function LoginRoute() {
+  const { isAuthenticated, isReady } = useAuth();
 
+  if (!isReady) return <LoadingScreen />;
+  if (isAuthenticated) return <Redirect to="/dashboard" />;
+
+  return <Login />;
+}
+
+function RootRoute() {
+  const { isAuthenticated, isReady } = useAuth();
+
+  if (!isReady) return <LoadingScreen />;
+  if (isAuthenticated) return <Redirect to="/dashboard" />;
+  return <Redirect to="/login" />;
+}
+
+function Router() {
   return (
     <Switch>
-      <Route path="/login" component={Login} />
-
-      <Route path="/">
-        {() => {
-          if (isAuthenticated) window.location.href = `${base}/dashboard`;
-          else window.location.href = `${base}/login`;
-          return null;
-        }}
-      </Route>
+      <Route path="/" component={RootRoute} />
+      <Route path="/login" component={LoginRoute} />
 
       <Route path="/dashboard" component={() => <ProtectedRoute component={Dashboard} requiredRole="support" />} />
       <Route path="/projects" component={() => <ProtectedRoute component={Projects} requiredRole="editor" />} />
