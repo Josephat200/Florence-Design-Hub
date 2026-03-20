@@ -3,13 +3,19 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useState } from "react"
-import { useCreatePayment, useAuth } from "@workspace/api-client-react" // Wait, useAuth is from local. Correcting below.
 import { useAuth as useLocalAuth } from "@/hooks/use-auth"
 import { useCreatePayment as useCreatePaymentApi } from "@workspace/api-client-react"
+import { useQuery } from "@tanstack/react-query"
 import { getAuthHeaders } from "@/lib/utils"
 import { useToast } from "@/hooks/use-toast"
 import { useLocation } from "wouter"
 import { Smartphone, Building } from "lucide-react"
+
+async function fetchSettings() {
+  const res = await fetch("/api/settings")
+  if (!res.ok) throw new Error("Failed")
+  return res.json()
+}
 
 export default function Pay() {
   const [method, setMethod] = useState<"mpesa" | "bank">("mpesa")
@@ -21,8 +27,13 @@ export default function Pay() {
   const { user } = useLocalAuth()
   const { toast } = useToast()
   const [, setLocation] = useLocation()
-  
   const paymentMutation = useCreatePaymentApi()
+
+  const { data: settings } = useQuery({
+    queryKey: ["public-settings"],
+    queryFn: fetchSettings,
+    staleTime: 5 * 60 * 1000,
+  })
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -105,10 +116,10 @@ export default function Pay() {
                 <div className="space-y-4 animate-fade-in bg-secondary/30 p-4 rounded-lg border border-border">
                   <h4 className="font-medium text-sm text-primary mb-2">Our Bank Details</h4>
                   <div className="grid grid-cols-2 gap-4 text-sm">
-                    <div><span className="text-muted-foreground block">Bank Name</span><span className="font-semibold">Equity Bank</span></div>
-                    <div><span className="text-muted-foreground block">Account Name</span><span className="font-semibold">Florence Arch Ltd</span></div>
-                    <div><span className="text-muted-foreground block">Account Number</span><span className="font-mono font-semibold tracking-wider">1234567890</span></div>
-                    <div><span className="text-muted-foreground block">Branch Code</span><span className="font-mono font-semibold">068</span></div>
+                    <div><span className="text-muted-foreground block">Bank Name</span><span className="font-semibold">{settings?.bankName ?? "Equity Bank"}</span></div>
+                    <div><span className="text-muted-foreground block">Account Name</span><span className="font-semibold">{settings?.companyName ?? "Florence Architecture"}</span></div>
+                    <div><span className="text-muted-foreground block">Account Number</span><span className="font-mono font-semibold tracking-wider">{settings?.bankAccount ?? "1234567890"}</span></div>
+                    <div><span className="text-muted-foreground block">Branch Code</span><span className="font-mono font-semibold">{settings?.bankSortCode ?? "068"}</span></div>
                   </div>
                   <div className="pt-4 border-t border-border mt-4">
                     <label className="text-sm font-medium block mb-2">Your Bank Account Number (for reference)</label>

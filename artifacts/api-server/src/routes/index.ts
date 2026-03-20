@@ -9,6 +9,7 @@ import usersRouter from "./users";
 import paymentsRouter from "./payments";
 import aiRouter from "./ai";
 import adminRouter from "./admin";
+import settingsRouter from "./settings";
 
 const router: IRouter = Router();
 
@@ -22,5 +23,6 @@ router.use("/users", usersRouter);
 router.use("/payments", paymentsRouter);
 router.use("/ai", aiRouter);
 router.use("/admin", adminRouter);
+router.use("/settings", settingsRouter);
 
 export default router;

@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { useSubmitContact } from "@workspace/api-client-react"
+import { useQuery } from "@tanstack/react-query"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
@@ -16,10 +17,22 @@ const schema = z.object({
   message: z.string().min(10)
 })
 
+async function fetchSettings() {
+  const res = await fetch("/api/settings")
+  if (!res.ok) throw new Error("Failed")
+  return res.json()
+}
+
 export default function Contact() {
   const { toast } = useToast()
   const contactMutation = useSubmitContact()
-  
+
+  const { data: settings } = useQuery({
+    queryKey: ["public-settings"],
+    queryFn: fetchSettings,
+    staleTime: 5 * 60 * 1000,
+  })
+
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema)
   })
@@ -47,24 +60,28 @@ export default function Contact() {
               <h3 className="text-xl font-display font-bold mb-6 border-b border-border pb-4">Our Office</h3>
               <ul className="space-y-6">
                 <li className="flex items-start gap-4">
-                  <MapPin className="w-6 h-6 text-primary shrink-0" />
+                  <MapPin className="w-6 h-6 text-primary shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-semibold text-foreground block mb-1">Nairobi HQ</span>
-                    <span className="text-muted-foreground text-sm">Florence Tower, 15th Floor<br/>Westlands, Nairobi, Kenya</span>
+                    <span className="font-semibold text-foreground block mb-1">Address</span>
+                    <span className="text-muted-foreground text-sm">{settings?.companyAddress ?? "Westlands, Nairobi, Kenya"}</span>
                   </div>
                 </li>
                 <li className="flex items-center gap-4">
                   <Phone className="w-6 h-6 text-primary shrink-0" />
                   <div>
                     <span className="font-semibold text-foreground block mb-1">Phone</span>
-                    <span className="text-muted-foreground text-sm">+254 700 000 000</span>
+                    <a href={`tel:${settings?.companyPhone}`} className="text-muted-foreground text-sm hover:text-primary transition-colors">
+                      {settings?.companyPhone ?? "+254 700 000 000"}
+                    </a>
                   </div>
                 </li>
                 <li className="flex items-center gap-4">
                   <Mail className="w-6 h-6 text-primary shrink-0" />
                   <div>
                     <span className="font-semibold text-foreground block mb-1">Email</span>
-                    <span className="text-muted-foreground text-sm">hello@florencearch.com</span>
+                    <a href={`mailto:${settings?.companyEmail}`} className="text-muted-foreground text-sm hover:text-primary transition-colors">
+                      {settings?.companyEmail ?? "info@florencearchitecture.com"}
+                    </a>
                   </div>
                 </li>
               </ul>
